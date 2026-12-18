@@ -1,1 +1,106 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOREGEARracing RC Track Finder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101722;color:white;font-family:Arial,sans-serif}
+header{background:#18283d;padding:24px;text-align:center}
+h1{color:#ffcc28;margin:0}
+header p{color:#cbd5e1}
+main{max-width:850px;margin:auto;padding:18px}
+select,input{width:100%;padding:14px;margin:7px 0;border-radius:9px;border:1px solid #526176;font-size:16px}
+.track{background:#1d2b40;border:1px solid #34465f;border-radius:12px;padding:16px;margin:12px 0}
+.track h3{margin:0 0 8px;color:#ffcc28}
+.track p{margin:6px 0}
+small{color:#aab9ca}
+</style>
+</head>
+<body>
+<header>
+<h1>🏁 MOREGEARracing</h1>
+<h2>RC Track Finder</h2>
+<p>Find RC racing tracks across all 50 states</p>
+</header>
+<main>
+<select id="state"><option value="">All 50 States</option></select>
+<select id="type">
+<option value="">All Track Types</option>
+<option>Dirt Off-Road</option>
+<option>Carpet Off-Road</option>
+<option>Dirt Oval</option>
+<option>Carpet Oval</option>
+<option>On-Road</option>
+</select>
+<select id="setting">
+<option value="">Indoor & Outdoor</option>
+<option>Indoor</option>
+<option>Outdoor</option>
+</select>
+<input id="search" placeholder="Search track or city">
+<h2 id="count">RC Track Directory</h2>
+<div id="results"></div>
+<p><small>Confirm operating status and race schedules before visiting.</small></p>
+</main>
+<script>
+const states=`Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming`.split(",");
+
+const state=document.getElementById("state");
+states.forEach(s=>state.add(new Option(s,s)));
+
+const tracks=[
+{name:"HobbyPlex",city:"Omaha",state:"Nebraska",type:"Dirt Off-Road",setting:"Indoor"},
+{name:"Mirage Raceway Park",city:"Fremont",state:"Nebraska",type:"Dirt Oval",setting:"Outdoor"},
+{name:"Jensen RC Raceway",city:"Aurora",state:"Nebraska",type:"Dirt Oval",setting:"Indoor"},
+{name:"Island Speedway",city:"Muscatine",state:"Iowa",type:"Carpet Off-Road",setting:"Indoor"}
+];
+
+function render(){
+const s=state.value;
+const t=document.getElementById("type").value;
+const i=document.getElementById("setting").value;
+const q=document.getElementById("search").value.toLowerCase();
+
+const found=tracks.filter(x=>
+(!s||x.state===s)&&
+(!t||x.type===t)&&
+(!i||x.setting===i)&&
+(x.name+" "+x.city).toLowerCase().includes(q));
+
+document.getElementById("count").textContent=
+found.length+" Track Listings";
+
+const results=document.getElementById("results");
+results.replaceChildren();
+
+if(!found.length){
+const p=document.createElement("p");
+p.textContent="No tracks listed for these filters yet.";
+results.append(p);
+}
+
+found.forEach(x=>{
+const card=document.createElement("div");
+card.className="track";
+const title=document.createElement("h3");
+title.textContent=x.name;
+const details=document.createElement("p");
+details.textContent=x.city+", "+x.state+" • "+x.type+" • "+x.setting;
+const note=document.createElement("small");
+note.textContent="Confirm current operating status and schedule.";
+card.append(title,details,note);
+results.append(card);
+});
+}
+
+["state","type","setting","search"].forEach(id=>
+document.getElementById(id).addEventListener("input",render));
+
+render();
+</script>
+</body>
+</html>
+
